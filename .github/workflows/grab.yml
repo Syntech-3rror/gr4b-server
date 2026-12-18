@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: '3-59/10 * * * *'   # 10분마다 (공개 저장소는 무료 무제한)
   workflow_dispatch:
+  push:
+    branches: [main]
 permissions:
   actions: write
   issues: write
@@ -12,7 +14,7 @@ concurrency:
 jobs:
   grab:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: 키 풀기
@@ -32,3 +34,10 @@ jobs:
             --body "모양: $SHAPE
           IP는 오라클 콘솔 Instances에서 확인. 다음: 그 IP를 토스 Open API 허용 IP에 등록하고 조회용 키 재발급."
           gh workflow disable grab.yml -R "${{ github.repository }}"
+      - name: 자리 없으면 5분 쉬고 다음 시도 이어 걸기
+        if: always() && steps.g.outputs.done != 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 300
+          gh workflow run grab.yml -R "${{ github.repository }}" --ref main
