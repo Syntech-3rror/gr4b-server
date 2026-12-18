@@ -5,13 +5,14 @@ on:
   workflow_dispatch:
 permissions:
   actions: write
+  issues: write
   contents: read
 concurrency:
   group: grab
 jobs:
   grab:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: 키 풀기
@@ -21,8 +22,15 @@ jobs:
       - run: pip install -q oci
       - id: g
         run: python grab.py
-      - name: 서버 잡히면 이 작업 끄기
+      - name: 서버 잡히면 알림 이슈 만들고 이 작업 끄기
         if: steps.g.outputs.done == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow disable grab.yml -R "${{ github.repository }}"
+          SHAPE: ${{ steps.g.outputs.shape }}
+          IP: ${{ steps.g.outputs.ip }}
+        run: |
+          gh issue create -R "${{ github.repository }}" --title "오라클 서버 잡힘: $IP" \
+            --body "모양: $SHAPE
+          공인 IP: $IP
+          다음: 이 IP를 토스 Open API 허용 IP에 등록하고 조회용 키 재발급."
+          gh workflow disable grab.yml -R "${{ github.repository }}"
