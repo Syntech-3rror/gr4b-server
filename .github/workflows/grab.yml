@@ -1,7 +1,7 @@
 name: grab
 on:
   schedule:
-    - cron: '7,37 * * * *'   # 30분마다 (비공개 저장소 무료 2,000분/월 안)
+    - cron: '3-59/10 * * * *'   # 10분마다 (공개 저장소는 무료 무제한)
   workflow_dispatch:
 permissions:
   actions: write
@@ -27,10 +27,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SHAPE: ${{ steps.g.outputs.shape }}
-          IP: ${{ steps.g.outputs.ip }}
         run: |
-          gh issue create -R "${{ github.repository }}" --title "오라클 서버 잡힘: $IP" \
+          gh issue create -R "${{ github.repository }}" --title "오라클 서버 잡힘" \
             --body "모양: $SHAPE
-          공인 IP: $IP
-          다음: 이 IP를 토스 Open API 허용 IP에 등록하고 조회용 키 재발급."
+          IP는 오라클 콘솔 Instances에서 확인. 다음: 그 IP를 토스 Open API 허용 IP에 등록하고 조회용 키 재발급."
           gh workflow disable grab.yml -R "${{ github.repository }}"

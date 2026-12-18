@@ -34,7 +34,6 @@ def finish(inst):
     print('서버:', inst.shape, '공인 IP 확인됨')
     out('done', 'yes')
     out('shape', inst.shape)
-    out('ip', ip)
     sys.exit(0)
 
 
